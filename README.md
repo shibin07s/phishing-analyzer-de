@@ -309,7 +309,31 @@ T1656 - Impersonation
 | Suspicious URL | 10 |
 | Correlation bonus | 15 |
 | Total | 73 |
+## Project Screenshots
 
+### 1. DHL Phishing Detection — HIGH Risk
+
+The simulated DHL phishing email receives a risk score of 73/100, including a correlation bonus for brand impersonation and a suspicious URL.
+
+![DHL phishing analysis](docs/screenshots/dhl_high_risk.png)
+
+### 2. Sparkasse Phishing Detection — HIGH Risk
+
+The simulated Sparkasse phishing email receives a final risk score of 100/100, with reported SPF, DKIM and DMARC authentication failures.
+
+![Sparkasse phishing analysis](docs/screenshots/sparkasse_high_risk.png)
+
+### 3. Normal Email Analysis — LOW Risk
+
+The synthetic normal email receives a risk score of 0/100, with no detected phishing indicators.
+
+![Normal email analysis](docs/screenshots/normal_low_risk.png)
+
+### 4. Automated Unit Testing
+
+All 16 automated risk scoring tests passed successfully.
+
+![Automated unit testing](docs/screenshots/unit_tests.png)
 ## HTML Security Reports
 
 The analyzer automatically generates an individual HTML security report for each analyzed email.
