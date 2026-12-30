@@ -1,0 +1,3 @@
+# German Phishing Email Analyzer
+# No third-party dependencies required.
+# All modules use the Python standard library.

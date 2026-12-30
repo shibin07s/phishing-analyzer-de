@@ -1,0 +1,30 @@
+title: German Phishing Email Keywords
+id: 8f4a2c71-6b39-4d85-9e12-7c5a3f801b64
+status: experimental
+description: Detects suspicious German phishing keywords in email subjects.
+date: 2026-12-30
+
+logsource:
+    category: email
+
+detection:
+    selection:
+        Subject|contains:
+            - 'Dringend'
+            - 'Konto wurde gesperrt'
+            - 'Bestätigen Sie'
+            - 'Konto verifizieren'
+            - 'Zahlung erforderlich'
+            - 'Sicherheitswarnung'
+    condition: selection
+
+falsepositives:
+    - Legitimate banking notifications
+    - Genuine security alerts
+    - Normal business communications
+
+level: medium
+
+tags:
+    - attack.initial_access
+    - attack.t1566

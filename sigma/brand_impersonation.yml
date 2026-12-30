@@ -1,0 +1,46 @@
+title: German Email Brand Impersonation
+id: 4c9e6a82-1d73-4b56-a908-2f7c5e314d69
+status: experimental
+description: Detects possible impersonation of DHL, Sparkasse and PayPal in email sender information.
+date: 2026-12-30
+
+logsource:
+    category: email
+
+detection:
+    selection_dhl:
+        SenderDisplayName|contains: 'DHL'
+
+    filter_dhl:
+        SenderAddress|endswith:
+            - '@dhl.de'
+            - '@dhl.com'
+
+    selection_sparkasse:
+        SenderDisplayName|contains: 'Sparkasse'
+
+    filter_sparkasse:
+        SenderAddress|endswith:
+            - '@sparkasse.de'
+
+    selection_paypal:
+        SenderDisplayName|contains: 'PayPal'
+
+    filter_paypal:
+        SenderAddress|endswith:
+            - '@paypal.com'
+            - '@paypal.de'
+
+    condition: (selection_dhl and not filter_dhl) or (selection_sparkasse and not filter_sparkasse) or (selection_paypal and not filter_paypal)
+
+falsepositives:
+    - Legitimate third-party email providers
+    - Authorized business partners
+    - Regional banking domains
+
+level: medium
+
+tags:
+    - attack.initial_access
+    - attack.t1566
+    - attack.t1656

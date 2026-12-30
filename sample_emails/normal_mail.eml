@@ -1,0 +1,19 @@
+From: Anna Mueller <anna@example.com>
+To: customer@example.com
+Subject: Team Meeting am Mittwoch
+Date: Mon, 28 Dec 2026 09:00:00 +0100
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Authentication-Results: mx.example.com; spf=pass; dkim=pass; dmarc=pass
+
+Hallo,
+
+unser Team Meeting findet am Mittwoch um 10 Uhr statt.
+
+Wir besprechen die aktuellen Projekte und unsere Planung
+für die nächste Woche.
+
+Vielen Dank und bis Mittwoch.
+
+Viele Grüße
+Anna

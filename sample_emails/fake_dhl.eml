@@ -1,0 +1,15 @@
+From: DHL Test <delivery@example.invalid>
+To: customer@example.invalid
+Subject: Dringend: Ihr Paket wartet auf Zustellung
+Date: Mon, 28 Dec 2026 10:00:00 +0100
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Dies ist eine simulierte Phishing-E-Mail.
+
+Ihr Paket konnte nicht zugestellt werden.
+Bitte bestätigen Sie Ihre Adresse.
+
+Test-Link: https://delivery.example.invalid
+
+DHL Test

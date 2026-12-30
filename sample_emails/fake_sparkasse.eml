@@ -1,0 +1,28 @@
+From: Sparkasse Test <security@example.invalid>
+To: customer@example.invalid
+Subject: Dringend: Ihr Konto wurde gesperrt
+Date: Mon, 28 Dec 2026 11:00:00 +0100
+Authentication-Results: mx.example.invalid;
+    spf=fail; dkim=fail; dmarc=fail
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="test-boundary"
+
+--test-boundary
+Content-Type: text/plain; charset=UTF-8
+
+Dies ist eine simulierte Phishing-E-Mail.
+
+Ihr Konto wurde gesperrt.
+Bitte bestätigen Sie Ihre Daten.
+
+Test-Link: https://bank.example.invalid
+
+Sparkasse Test
+
+--test-boundary
+Content-Type: text/plain
+Content-Disposition: attachment; filename="Dokument.txt"
+
+This is a harmless test attachment.
+
+--test-boundary--
