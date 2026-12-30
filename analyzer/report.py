@@ -1,6 +1,7 @@
 from pathlib import Path
 from html import escape
 from analyzer.scoring import map_mitre_attack
+from analyzer.scoring import score_breakdown
 
 
 def generate_report(
@@ -29,6 +30,18 @@ def generate_report(
         attachment_warnings
     )
 
+    breakdown = score_breakdown(
+        keywords,
+        brand_warnings,
+        url_warnings,
+        attachment_warnings,
+        auth_warnings
+    )
+
+    raw_score = sum(
+        points for _, points in breakdown
+    )
+
     def safe(value):
         return escape(str(value))
 
@@ -40,6 +53,39 @@ def generate_report(
             f"<li>{safe(item)}</li>"
             for item in items
         ) + "</ul>"
+
+    # Generate risk score breakdown rows
+
+    if breakdown:
+        breakdown_rows = "".join(
+            f"""
+            <tr>
+                <td>{safe(indicator)}</td>
+                <td>+{safe(points)}</td>
+            </tr>
+            """
+            for indicator, points in breakdown
+        )
+    else:
+        breakdown_rows = """
+        <tr>
+            <td>No risk indicators detected.</td>
+            <td>0</td>
+        </tr>
+        """
+
+    if raw_score > 100:
+        cap_message = (
+            "The raw score exceeds 100. "
+            "The final risk score is capped at 100."
+        )
+    else:
+        cap_message = (
+            "The final risk score is based on "
+            "the combined risk indicators."
+        )
+
+    # Defang URLs for safer report display
 
     safe_urls = [
         url.replace("https://", "hxxps://")
@@ -114,6 +160,49 @@ def generate_report(
             margin-bottom: 8px;
         }}
 
+        table {{
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }}
+
+        th {{
+            background: #14243a;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }}
+
+        td {{
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }}
+
+        tbody tr:nth-child(even) {{
+            background: #f8fafc;
+        }}
+
+        th:last-child,
+        td:last-child {{
+            text-align: right;
+        }}
+
+        .total-row {{
+            font-weight: bold;
+            background: #e2e8f0;
+        }}
+
+        .final-score {{
+            color: {color};
+            font-weight: bold;
+        }}
+
+        .note {{
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+        }}
+
         .mitre {{
             border-left: 5px solid #14243a;
         }}
@@ -143,6 +232,49 @@ def generate_report(
     </div>
 
     <p>Rule-based risk assessment.</p>
+
+    <p class="note">
+        This score is a heuristic risk indicator,
+        not a probability of phishing.
+    </p>
+</section>
+
+<section>
+    <h2>Risk Score Breakdown</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Risk Indicator</th>
+                <th scope="col">Points</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {breakdown_rows}
+        </tbody>
+
+        <tfoot>
+            <tr class="total-row">
+                <td>Raw Score</td>
+                <td>{raw_score} points</td>
+            </tr>
+
+            <tr class="total-row">
+                <td>Final Risk Score</td>
+                <td class="final-score">
+                    {score}/100
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <p class="note">{safe(cap_message)}</p>
+
+    <p class="note">
+        Scoring caps and duplicate indicator protection
+        are applied to reduce score inflation.
+    </p>
 </section>
 
 <section>
@@ -223,7 +355,10 @@ def generate_report(
     reports_folder = Path("reports")
     reports_folder.mkdir(exist_ok=True)
 
-    report_path = reports_folder / f"{Path(email_path).stem}_report.html"
+    report_path = (
+        reports_folder /
+        f"{Path(email_path).stem}_report.html"
+    )
 
     report_path.write_text(
         html_content,

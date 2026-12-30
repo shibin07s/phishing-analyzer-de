@@ -8,9 +8,12 @@ from analyzer.rules import detect_suspicious_urls
 from analyzer.rules import detect_suspicious_attachments
 from analyzer.rules import detect_authentication_failures
 from analyzer.scoring import calculate_risk_score
+from analyzer.scoring import score_breakdown
 from analyzer.scoring import map_mitre_attack
 from analyzer.report import generate_report
 from analyzer.vt import check_url
+
+
 argument_parser = argparse.ArgumentParser(
     description="German Phishing Email Analyzer"
 )
@@ -19,11 +22,13 @@ argument_parser.add_argument(
     "email_file",
     help="Path to the .eml email file"
 )
+
 argument_parser.add_argument(
     "--virustotal",
     action="store_true",
     help="Enable external VirusTotal URL reputation checks"
 )
+
 args = argument_parser.parse_args()
 
 email_path = Path(args.email_file)
@@ -52,8 +57,11 @@ print(email_data["body"])
 print("\nExtracted URLs:")
 print("------------------------------------------")
 
-for url in email_data["urls"]:
-    print(url)
+if email_data["urls"]:
+    for url in email_data["urls"]:
+        print(url)
+else:
+    print("No URLs found.")
 
 print("\nExtracted Attachments:")
 print("------------------------------------------")
@@ -123,8 +131,7 @@ if auth_warnings:
 else:
     print("No authentication failures detected.")
 
-print("\nRisk Assessment:")
-print("------------------------------------------")
+# Calculate the final risk score
 
 score, risk_level = calculate_risk_score(
     keywords,
@@ -134,8 +141,42 @@ score, risk_level = calculate_risk_score(
     auth_warnings
 )
 
+# Display individual risk indicators
+
+print("\nRisk Score Breakdown:")
+print("------------------------------------------")
+
+breakdown = score_breakdown(
+    keywords,
+    brand_warnings,
+    url_warnings,
+    attachment_warnings,
+    auth_warnings
+)
+
+if breakdown:
+    for indicator, points in breakdown:
+        print(f"{indicator}: +{points} points")
+else:
+    print("No risk indicators detected.")
+
+raw_score = sum(points for _, points in breakdown)
+
+print("------------------------------------------")
+print(f"Raw Score: {raw_score} points")
+
+if raw_score > 100:
+    print("Maximum risk score capped at 100.")
+
+# Display final risk assessment
+
+print("\nRisk Assessment:")
+print("------------------------------------------")
+
 print(f"Risk Score: {score}/100")
 print(f"Risk Level: {risk_level}")
+
+# MITRE ATT&CK mapping
 
 print("\nMITRE ATT&CK Mapping:")
 print("------------------------------------------")
@@ -153,6 +194,8 @@ if mitre_techniques:
 else:
     print("No MITRE ATT&CK techniques mapped.")
 
+# Generate HTML report
+
 print("\nHTML Report:")
 print("------------------------------------------")
 
@@ -169,6 +212,8 @@ report_path = generate_report(
 )
 
 print(f"Report generated successfully: {report_path}")
+
+# Optional VirusTotal reputation checks
 
 print("\nVirusTotal URL Reputation:")
 print("------------------------------------------")
